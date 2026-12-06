@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as Astronomy from "astronomy-engine";
 import { phasesBetween } from "../astro/phases";
-import { classifyDistance, distanceLine, formatKm, fullMoonSize, sizeComparison } from "./distance";
+import { classifyDistance, distanceLine, formatKm, fullMoonSize, moonDistance, moonScale, sizeComparison } from "./distance";
 
 const KM_PER_AU = 149597870.7;
 
@@ -51,5 +51,32 @@ describe("distance text", () => {
 
   it("builds the full line", () => {
     expect(distanceLine(362145)).toBe("<b>362,145 km</b> away · looks 6% larger than average");
+  });
+});
+
+describe("3D moon size", () => {
+  it("is 0.93 at the average distance", () => {
+    expect(moonScale(384400)).toBeCloseTo(0.93, 6);
+  });
+
+  it("grows when closer, shrinks when farther, by 1 / distance", () => {
+    expect(moonScale(362145)).toBeGreaterThan(0.93);
+    expect(moonScale(405000)).toBeLessThan(0.93);
+    expect(moonScale(405000) / moonScale(362145)).toBeCloseTo(362145 / 405000, 6);
+  });
+
+  it("never exceeds the frame, even at the closest possible moon", () => {
+    expect(moonScale(356400)).toBeLessThanOrEqual(1); // closest perigee this century is about 356,400 km
+    expect(moonScale(300000)).toBe(1);
+  });
+
+  it("stays within about 8% of normal across 2026-2027", () => {
+    let lo = Infinity, hi = 0;
+    for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2028, 0, 1); t += 6 * 3600000) {
+      const s = moonScale(moonDistance(new Date(t)));
+      lo = Math.min(lo, s); hi = Math.max(hi, s);
+    }
+    expect(hi / 0.93).toBeLessThan(1.09);
+    expect(lo / 0.93).toBeGreaterThan(0.93);
   });
 });

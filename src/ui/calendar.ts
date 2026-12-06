@@ -10,6 +10,17 @@ const PHASE_NAME: Record<PhaseKind, string> = { new: "New Moon", first: "First Q
 const SHORT: Record<PhaseKind, string> = { new: "New", first: "1st Q", full: "Full", last: "Last Q" };
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const EVENING_HOUR = 20; // calendar moons show the moon at 8 pm IST
+/** The calendar covers January 1900 to December 2100. */
+const FIRST_YEAR = 1900;
+const LAST_YEAR = 2100;
+
+/** The month `delta` months away, or null if that is outside January 1900 – December 2100. `month` is 0-based. */
+export function shiftedMonth(year: number, month: number, delta: number): { year: number; month: number } | null {
+  const index = year * 12 + month + delta;
+  const y = Math.floor(index / 12);
+  if (y < FIRST_YEAR || y > LAST_YEAR) return null;
+  return { year: y, month: index - y * 12 };
+}
 
 interface DayInfo {
   day: number;
@@ -37,23 +48,37 @@ export class MoonCalendar {
 
     byId("calGrid").addEventListener("click", (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".day");
-      if (btn?.dataset.key) this.select(btn.dataset.key);
+      const key = btn?.dataset.key;
+      if (!key) return;
+      this.select(key);
+      // Tapping a day shows that evening in the sky: the slider re-centres on 8 pm IST of that day.
+      const [y, m, d] = key.split("-").map(Number);
+      view.setAnchor(istDate(y, m - 1, d, EVENING_HOUR));
     });
     byId("calPrev").addEventListener("click", () => this.shiftMonth(-1));
     byId("calNext").addEventListener("click", () => this.shiftMonth(1));
-    byId("calToday").addEventListener("click", () => {
-      const key = istKey(new Date());
-      const [ty, tm] = key.split("-").map(Number);
-      this.year = ty; this.month = tm - 1; this.selected = key;
-      this.render();
+    byId("calToday").addEventListener("click", () => this.goToToday());
+    this.render();
+    // When the page returns to live mode (Back to now), show today here too.
+    let wasLive = view.get().live;
+    view.subscribe((s) => {
+      if (s.live && !wasLive) this.goToToday();
+      wasLive = s.live;
     });
+  }
+
+  private goToToday(): void {
+    const key = istKey(new Date());
+    const [ty, tm] = key.split("-").map(Number);
+    this.year = ty; this.month = tm - 1; this.selected = key;
     this.render();
   }
 
   private shiftMonth(delta: number): void {
-    const d = new Date(Date.UTC(this.year, this.month + delta, 1));
-    this.year = d.getUTCFullYear();
-    this.month = d.getUTCMonth();
+    const next = shiftedMonth(this.year, this.month, delta);
+    if (!next) return;
+    this.year = next.year;
+    this.month = next.month;
     this.render();
   }
 
@@ -68,6 +93,8 @@ export class MoonCalendar {
     const todayKey = istKey(new Date());
     byId("calTitle").textContent = `${MONTHS[month]} ${year}`;
     byId("calToday").hidden = todayKey.startsWith(prefix);
+    byId<HTMLButtonElement>("calPrev").disabled = shiftedMonth(year, month, -1) === null;
+    byId<HTMLButtonElement>("calNext").disabled = shiftedMonth(year, month, 1) === null;
     byId("calDows").innerHTML = WEEKDAYS.map((d) => `<div class="dow">${d}</div>`).join("");
 
     let html = `<div class="blank"></div>`.repeat(startDow);

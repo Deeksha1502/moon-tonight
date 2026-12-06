@@ -43,3 +43,9 @@ export const distanceLine = (km: number): string => `<b>${formatKm(km)}</b> away
 export function renderDistance(time: Date): void {
   byId("dist").innerHTML = distanceLine(moonDistance(time));
 }
+
+/** Size of the 3D moon when it is at its average distance. Leaves room for the closest moon to still fit. */
+export const NORMAL_SCALE = 0.93;
+
+/** How big to draw the 3D moon: bigger when close, smaller when far (size goes as 1 / distance). Never over 1, the frame size. */
+export const moonScale = (km: number): number => Math.min(1, NORMAL_SCALE * (AVERAGE_DISTANCE_KM / km));

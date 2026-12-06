@@ -30,6 +30,14 @@
         <button class="btn" id="reset" type="button" hidden>Back to tonight's view</button>
         <button class="btn" id="photoBtn" type="button" hidden>Show NASA photo</button>
       </div>
+      <div class="timebar" id="timebar">
+        <div class="tb-row">
+          <span class="tb-label" id="tbLabel">Now</span>
+          <button class="btn" id="tbNow" type="button" hidden>Back to now</button>
+        </div>
+        <input class="tb-range" id="tbRange" type="range" min="-720" max="720" step="1" value="0" aria-label="Time travel: see the moon up to 30 days before or after">
+        <div class="tb-ends" aria-hidden="true"><span>30 days earlier</span><span>30 days later</span></div>
+      </div>
     </div>
     <div class="hero-info">
       <h1 id="name">Moon</h1>

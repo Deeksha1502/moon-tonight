@@ -20,7 +20,7 @@ export function renderClock(now: Date): void {
 }
 
 /** The current lunar cycle as a line, with each phase at its true position and a "Now" marker. */
-function renderCycle(m: MoonState, now: Date): void {
+function renderCycle(m: MoonState, now: Date, live: boolean): void {
   const start = new Date(now.getTime() - m.ageDays * 86400000);
   const span = m.nextNew.getTime() - start.getTime();
   const pos = (d: Date) => Math.max(0, Math.min(100, ((d.getTime() - start.getTime()) / span) * 100));
@@ -34,7 +34,7 @@ function renderCycle(m: MoonState, now: Date): void {
   }
   byId("cycle").innerHTML =
     `<div class="cyc-track"><div class="cyc-fill" style="width:${nowP}%"></div>${marks}` +
-    `<span class="cyc-now" style="left:${nowP}%"><i>Now</i></span></div><div class="cyc-labels">${labels}</div>`;
+    `<span class="cyc-now" style="left:${nowP}%"><i>${live ? "Now" : "Viewing"}</i></span></div><div class="cyc-labels">${labels}</div>`;
 }
 
 /** Supermoon / Micromoon badge for a full moon, with its distance. Empty for an ordinary one. */
@@ -44,27 +44,27 @@ function sizeBadge(date: Date): string {
   return `<div class="size-row"><span class="badge ${size}">${SIZE_NAME[size]}</span><span class="size-km">${formatKm(moonDistance(date))} away</span></div>`;
 }
 
-function nextEventCard(kind: "full" | "new", label: string, date: Date, now: Date): string {
+function nextEventCard(kind: "full" | "new", label: string, date: Date, now: Date, live: boolean): string {
   return `<div class="card ${kind}">
     <div class="label"><i></i>${label}</div>
     <div class="date">${fmt(date, { weekday: "short", day: "numeric", month: "short" })}</div>
     <div class="time">${fmt(date, { year: "numeric" })} · ${fmtTime(date)} IST</div>
     ${kind === "full" ? sizeBadge(date) : ""}
-    <div class="in">${countdown(date.getTime() - now.getTime())}</div>
+    <div class="in">${countdown(date.getTime() - now.getTime(), live)}</div>
   </div>`;
 }
 
-/** Draw the hero for the viewing time `now`. */
-export function renderHero(m: MoonState, now: Date): void {
+/** Draw the hero for the viewing time `now`. `live` is false when looking at another time. */
+export function renderHero(m: MoonState, now: Date, live: boolean): void {
   byId("name").textContent = m.name;
   byId("facts").innerHTML =
     `<b>${Math.round(m.lit * 100)}%</b> lit · ${m.waxing ? "growing" : "shrinking"} · day <b>${m.ageDays.toFixed(1)}</b> of 29.5`;
   const word = m.name === "Full Moon" || m.name === "New Moon" ? m.name : m.waxing ? "Waxing" : "Waning";
   byId("meaning").innerHTML = MEANING[word];
-  renderCycle(m, now);
+  renderCycle(m, now, live);
   const events = [
     { kind: "full" as const, label: "Next full moon", date: m.nextFull },
     { kind: "new" as const, label: "Next new moon", date: m.nextNew },
   ].sort((a, b) => a.date.getTime() - b.date.getTime());
-  byId("cards").innerHTML = events.map((e) => nextEventCard(e.kind, e.label, e.date, now)).join("");
+  byId("cards").innerHTML = events.map((e) => nextEventCard(e.kind, e.label, e.date, now, live)).join("");
 }

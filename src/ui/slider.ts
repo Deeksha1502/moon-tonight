@@ -1,0 +1,77 @@
+// The time-travel slider: drag through ±30 days around an anchor in 1-hour steps.
+// The anchor is now (live), or 8 pm IST of a calendar day you tapped.
+import { byId } from "../dom";
+import { RANGE_DAYS, STEP_MS, view, type ViewState } from "../state";
+import { fmt, fmtTime } from "../time";
+
+const MAX_HOURS = RANGE_DAYS * 24;
+const HOURS_PER_DAY = 24;
+
+/** How many whole hours the viewing time is from the anchor (the slider's value). */
+export const offsetHours = (s: ViewState): number => Math.round((s.time.getTime() - s.anchor.getTime()) / STEP_MS);
+
+/**
+ * The visible label and the sentence a screen reader hears.
+ * Looks like "Now" or "Viewing Tue 24 Nov, 8:00 pm IST"; the year is added when it isn't the current one.
+ */
+export function describeView(s: ViewState, today: Date = new Date()): { label: string; spoken: string } {
+  const year = fmt(s.time, { year: "numeric" });
+  const showYear = year !== fmt(today, { year: "numeric" });
+  const time = `${fmtTime(s.time)} IST`;
+  if (s.live) return { label: "Now", spoken: `Now, ${time}` };
+  const part = (o: Intl.DateTimeFormatOptions) => fmt(s.time, o);
+  const short = `${part({ weekday: "short" })} ${part({ day: "numeric" })} ${part({ month: "short" })}${showYear ? ` ${year}` : ""}`;
+  const long = `${part({ weekday: "long" })} ${part({ day: "numeric" })} ${part({ month: "long" })}${showYear ? ` ${year}` : ""}`;
+  return { label: `Viewing ${short}, ${time}`, spoken: `${long}, ${time}` };
+}
+
+/** Hours to move for a key: arrows 1 hour, Page Up/Down 1 day. Null for keys we leave alone. */
+export function keyStep(key: string): number | null {
+  switch (key) {
+    case "ArrowLeft": case "ArrowDown": return -1;
+    case "ArrowRight": case "ArrowUp": return 1;
+    case "PageDown": return -HOURS_PER_DAY;
+    case "PageUp": return HOURS_PER_DAY;
+    default: return null;
+  }
+}
+
+/** Show the viewing time `hours` from the anchor (the store keeps it inside the ±30 day range). */
+function goToOffset(hours: number): void {
+  view.setTime(new Date(view.get().anchor.getTime() + hours * STEP_MS));
+}
+
+export function initSlider(): void {
+  const range = byId<HTMLInputElement>("tbRange");
+  const label = byId("tbLabel");
+  const back = byId("tbNow");
+  range.min = String(-MAX_HOURS);
+  range.max = String(MAX_HOURS);
+  range.step = "1";
+
+  range.addEventListener("input", () => goToOffset(Number(range.value)));
+  range.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Home") { // Home = back to the anchor (but still not live: only the button does that)
+      e.preventDefault();
+      goToOffset(0);
+      return;
+    }
+    const step = keyStep(e.key);
+    if (step === null) return; // End, Tab etc. keep their normal behaviour
+    e.preventDefault();
+    goToOffset(offsetHours(view.get()) + step);
+  });
+  back.addEventListener("click", () => view.backToNow());
+
+  const sync = (s: ViewState): void => {
+    const { label: text, spoken } = describeView(s);
+    label.textContent = text;
+    const value = String(offsetHours(s));
+    if (range.value !== value) range.value = value;
+    range.setAttribute("aria-valuetext", spoken);
+    back.hidden = s.live;
+  };
+  view.subscribe(sync);
+  sync(view.get());
+}

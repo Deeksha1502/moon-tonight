@@ -47,6 +47,8 @@ export class NasaPhoto {
   private hourKey: string | null = null;
   private url: string | null = null;
   private showing = false;
+  /** Counts searches, so a slow old one can't overwrite a newer one. */
+  private seq = 0;
 
   /** @param onToggle told when the view switches, so the page can show or hide the 3D moon */
   constructor(private onToggle: (showingPhoto: boolean) => void) {
@@ -57,15 +59,27 @@ export class NasaPhoto {
     return this.showing;
   }
 
-  /** Look for this hour's picture (does nothing if the hour hasn't changed). */
-  async update(now: Date): Promise<void> {
-    const key = now.toISOString().slice(0, 13);
+  /**
+   * Look for the picture for the hour of `time` (does nothing if the hour hasn't changed).
+   * NASA's backup API is only tried when `allowApi` is true (live mode): when browsing other dates,
+   * only the yearly image set is used, so a missing year just hides the button.
+   */
+  async update(time: Date, allowApi = true): Promise<void> {
+    const key = time.toISOString().slice(0, 13);
     if (key === this.hourKey) return;
     this.hourKey = key;
-    this.url = null;
-    for (const url of [frameUrl(now), await apiUrl(now)]) {
-      if (url && (await loads(url))) { this.url = url; break; }
+    const mine = ++this.seq;
+    let found: string | null = null;
+    const direct = frameUrl(time);
+    if (direct && (await loads(direct))) found = direct;
+    if (mine !== this.seq) return;
+    if (!found && allowApi) {
+      const viaApi = await apiUrl(time);
+      if (mine !== this.seq) return;
+      if (viaApi && (await loads(viaApi))) found = viaApi;
+      if (mine !== this.seq) return;
     }
+    this.url = found;
     if (this.url) byId<HTMLImageElement>("photo").src = this.url;
     byId("photoBtn").hidden = !this.url;
     byId("photoNote").hidden = !this.url;

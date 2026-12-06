@@ -2,11 +2,12 @@
 import "./styles.css";
 import { moonNow } from "./astro/phases";
 import { byId } from "./dom";
+import { view } from "./state";
 import type { MoonGlobe } from "./render/globe";
 import { drawMoon } from "./render/moonArt";
 import { startStars } from "./render/stars";
 import { MoonCalendar } from "./ui/calendar";
-import { renderHero } from "./ui/hero";
+import { renderClock, renderHero } from "./ui/hero";
 import { NasaPhoto } from "./ui/nasaPhoto";
 
 let globe: MoonGlobe | null = null;
@@ -34,15 +35,23 @@ function showPhase(lit: number, waxing: boolean): void {
   wrap.style.setProperty("--glowa", (0.04 + lit * 0.16).toFixed(2));
 }
 
+/** Draw everything that depends on the viewing time. */
 function render(): void {
-  const now = new Date();
-  const moon = moonNow(now);
-  renderHero(moon, now);
+  const { time } = view.get();
+  const moon = moonNow(time);
+  renderHero(moon, time);
   showPhase(moon.lit, moon.waxing);
 }
 
+const updateClock = (): void => renderClock(new Date());
+
 startStars(byId<HTMLCanvasElement>("sky"));
+updateClock();
 render();
+view.subscribe(() => {
+  render();
+  void photo.update(view.get().time);
+});
 new MoonCalendar();
 
 // Load three.js and build the 3D globe after the first paint, so the page appears instantly.
@@ -58,8 +67,8 @@ window.setTimeout(async () => {
   render();
 }, 30);
 
-void photo.update(new Date()).then(render);
+void photo.update(view.get().time).then(render);
 window.setInterval(() => {
-  render();
-  void photo.update(new Date());
+  updateClock();
+  view.tick(); // while live, this re-renders the page (and photo) through the subscription
 }, 30000);

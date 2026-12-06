@@ -2,6 +2,7 @@
 import { illumination, phaseName, phasesBetween, type PhaseEvent, type PhaseKind } from "../astro/phases";
 import { byId } from "../dom";
 import { drawMoon } from "../render/moonArt";
+import { view } from "../state";
 import { fmt, fmtTime, istDate, istKey, MONTHS } from "../time";
 
 const PHASE_NAME: Record<PhaseKind, string> = { new: "New Moon", first: "First Quarter", full: "Full Moon", last: "Last Quarter" };
@@ -25,11 +26,11 @@ export class MoonCalendar {
   private days = new Map<string, DayInfo>();
 
   constructor() {
-    const today = istKey(new Date());
-    const [y, m] = today.split("-").map(Number);
+    const shown = istKey(view.get().time); // open on the day being viewed
+    const [y, m] = shown.split("-").map(Number);
     this.year = y;
     this.month = m - 1;
-    this.selected = today;
+    this.selected = shown;
 
     byId("calGrid").addEventListener("click", (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".day");

@@ -12,7 +12,8 @@ const MEANING = {
   "New Moon": "<em>New Moon</em>: the lit side faces away from us, so the moon is dark. From here it starts waxing, or growing (Amavasya).",
 } as const;
 
-function renderClock(now: Date): void {
+/** The header clock. Always the real time, whatever moment the page is viewing. */
+export function renderClock(now: Date): void {
   const date = fmt(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   byId("now").innerHTML = `<span>${date}</span><span class="sep"> · </span><span>${fmtTime(now)} IST</span>`;
 }
@@ -44,8 +45,8 @@ function nextEventCard(kind: "full" | "new", label: string, date: Date, now: Dat
   </div>`;
 }
 
+/** Draw the hero for the viewing time `now`. */
 export function renderHero(m: MoonState, now: Date): void {
-  renderClock(now);
   byId("name").textContent = m.name;
   byId("facts").innerHTML =
     `<b>${Math.round(m.lit * 100)}%</b> lit · ${m.waxing ? "growing" : "shrinking"} · day <b>${m.ageDays.toFixed(1)}</b> of 29.5`;

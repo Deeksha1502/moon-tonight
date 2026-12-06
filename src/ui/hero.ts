@@ -2,6 +2,7 @@
 import { phasesBetween, type MoonState, type PhaseKind } from "../astro/phases";
 import { byId } from "../dom";
 import { countdown, fmt, fmtTime } from "../time";
+import { formatKm, fullMoonSize, moonDistance, SIZE_NAME } from "./distance";
 
 const TIMELINE_LABEL: Record<PhaseKind, string> = { new: "New", first: "1st Q", full: "Full", last: "Last Q" };
 
@@ -36,11 +37,19 @@ function renderCycle(m: MoonState, now: Date): void {
     `<span class="cyc-now" style="left:${nowP}%"><i>Now</i></span></div><div class="cyc-labels">${labels}</div>`;
 }
 
+/** Supermoon / Micromoon badge for a full moon, with its distance. Empty for an ordinary one. */
+function sizeBadge(date: Date): string {
+  const size = fullMoonSize(date);
+  if (!size) return "";
+  return `<div class="size-row"><span class="badge ${size}">${SIZE_NAME[size]}</span><span class="size-km">${formatKm(moonDistance(date))} away</span></div>`;
+}
+
 function nextEventCard(kind: "full" | "new", label: string, date: Date, now: Date): string {
   return `<div class="card ${kind}">
     <div class="label"><i></i>${label}</div>
     <div class="date">${fmt(date, { weekday: "short", day: "numeric", month: "short" })}</div>
     <div class="time">${fmt(date, { year: "numeric" })} · ${fmtTime(date)} IST</div>
+    ${kind === "full" ? sizeBadge(date) : ""}
     <div class="in">${countdown(date.getTime() - now.getTime())}</div>
   </div>`;
 }

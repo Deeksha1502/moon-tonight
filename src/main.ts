@@ -7,6 +7,7 @@ import type { MoonGlobe } from "./render/globe";
 import { drawMoon } from "./render/moonArt";
 import { startStars } from "./render/stars";
 import { MoonCalendar } from "./ui/calendar";
+import { renderDistance } from "./ui/distance";
 import { renderClock, renderHero } from "./ui/hero";
 import { renderSky } from "./ui/sky";
 import { NasaPhoto } from "./ui/nasaPhoto";
@@ -41,6 +42,7 @@ function render(): void {
   const { time } = view.get();
   const moon = moonNow(time);
   renderHero(moon, time);
+  renderDistance(time);
   renderSky(time, moon);
   showPhase(moon.lit, moon.waxing);
 }

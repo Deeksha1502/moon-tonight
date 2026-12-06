@@ -113,7 +113,7 @@ export class MoonCalendar {
         ? `<span class="tag${size ? ` ${size}` : ""}">${short}<span class="t"> ${fmtTime(event.date).replace(" ", "")}</span></span>`
         : `<span class="tag"></span>`;
       const label = event ? PHASE_NAME[event.kind] + (size ? `, ${SIZE_NAME[size]}` : "") : phaseName(lit, waxing);
-      html += `<button type="button" class="${cls}" data-key="${key}" aria-label="${d} ${MONTHS[month]}: ${label}"><span class="num">${d}</span><canvas class="mini" width="64" height="64"></canvas>${tag}</button>`;
+      html += `<button type="button" class="${cls}" data-key="${key}"${key === todayKey ? ' aria-current="date"' : ""} aria-pressed="${key === this.selected}" aria-label="${d} ${MONTHS[month]}: ${label}"><span class="num">${d}</span><canvas class="mini" width="64" height="64"></canvas>${tag}</button>`;
     }
     const trailing = (7 - ((startDow + nDays) % 7)) % 7; // fill the last week
     html += `<div class="blank"></div>`.repeat(trailing);
@@ -132,7 +132,10 @@ export class MoonCalendar {
 
   private select(key: string): void {
     this.selected = key;
-    byId("calGrid").querySelectorAll<HTMLElement>(".day").forEach((b) => b.classList.toggle("sel", b.dataset.key === key));
+    byId("calGrid").querySelectorAll<HTMLElement>(".day").forEach((b) => {
+      b.classList.toggle("sel", b.dataset.key === key);
+      b.setAttribute("aria-pressed", String(b.dataset.key === key));
+    });
     const info = this.days.get(key);
     if (!info) return;
     const dayText = fmt(istDate(this.year, this.month, info.day, 12), { weekday: "long", day: "numeric", month: "long" });

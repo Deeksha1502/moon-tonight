@@ -193,14 +193,14 @@ export class MoonGlobe {
     this.needsRender = true;
   }
 
-  /** Glide back to tonight's view from Earth. */
+  /** Glide back to the view from Earth. */
   reset = (): void => {
     this.velocity = { x: 0, y: 0 };
     this.resetAnim = { from: this.mesh.quaternion.clone(), t0: performance.now() };
     this.needsRender = true;
   };
 
-  /** True when the user has turned the moon away from tonight's view. */
+  /** True when the user has turned the moon away from the view from Earth. */
   isTurned(): boolean {
     return this.mesh.quaternion.angleTo(this.home) > 0.05;
   }

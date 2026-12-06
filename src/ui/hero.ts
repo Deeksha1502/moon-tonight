@@ -32,6 +32,7 @@ function renderCycle(m: MoonState, now: Date, live: boolean): void {
     marks += `<span class="mk mk-${e.kind}${past}" style="left:${p}%"></span>`;
     labels += `<span class="lb${edge}${past}" style="left:${p}%"><b>${TIMELINE_LABEL[e.kind]}</b>${fmt(e.date, { day: "numeric", month: "short" })}</span>`;
   }
+  byId("cycle").setAttribute("aria-label", live ? "This lunar cycle, with tonight marked" : "This lunar cycle, with the moment you are viewing marked");
   byId("cycle").innerHTML =
     `<div class="cyc-track"><div class="cyc-fill" style="width:${nowP}%"></div>${marks}` +
     `<span class="cyc-now" style="left:${nowP}%"><i>${live ? "Now" : "Viewing"}</i></span></div><div class="cyc-labels">${labels}</div>`;

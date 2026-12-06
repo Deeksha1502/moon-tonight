@@ -231,3 +231,32 @@ main { max-width: 1080px; padding: 28px 24px 56px; gap: 40px; align-items: stret
 .cal-grid > .day.today { box-shadow: inset 0 0 0 1.5px var(--gold); }
 @media (max-width: 560px) { .cal-grid { gap: 1px; } }
 @media (max-width: 340px) { .cal-grid { gap: 1px; } }
+
+/* "In the sky": where to look */
+.where { width: 100%; border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; text-align: left; }
+.where-label { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.where-body { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; margin-top: 10px; }
+.where-art { display: flex; gap: 6px; flex: none; }
+.where-art svg { width: 108px; height: 108px; display: block; overflow: visible; }
+.where-text { flex: 1 1 200px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.w-head { font-family: var(--display); font-size: 28px; line-height: 1.15; text-wrap: balance; }
+.w-small, .w-times { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.w-times { color: var(--moon); font-size: 14px; margin-top: 4px; }
+.w-note { font-size: 13px; color: var(--gold); }
+.where svg .ring { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.where svg .tick, .where svg .horizon { stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
+.where svg .tickdot { fill: var(--muted); opacity: 0.6; }
+.where svg .ray { stroke: var(--moon); stroke-width: 1; opacity: 0.35; }
+.where svg .dot { fill: var(--moon); filter: drop-shadow(0 0 4px rgba(240, 233, 214, 0.7)); }
+.where svg .dot.off { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 2; filter: none; }
+.where svg .dl { font: 500 8px var(--body); fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.where svg .dl.n { fill: var(--gold); }
+.where svg .dl.end { text-anchor: end; }
+.where svg .dl.start { text-anchor: start; }
+@media (max-width: 420px) {
+  .where { text-align: center; }
+  .where-body { justify-content: center; }
+  .where-text { flex-basis: 100%; align-items: center; }
+  .where-art svg { width: 96px; height: 96px; }
+  .w-head { font-size: 25px; }
+}

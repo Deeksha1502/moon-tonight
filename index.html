@@ -24,19 +24,43 @@
   </header>
   <section class="hero">
     <div class="hero-moon">
-      <div class="moon-wrap" id="wrap"><div class="globe" id="globe"></div><img id="photo" alt="The Moon as it looks right now, from NASA" hidden><canvas id="moon" aria-hidden="true"></canvas></div>
+      <div class="moon-wrap" id="wrap"><div class="globe" id="globe"></div><img id="photo" alt="NASA's image of the Moon for the hour being viewed" hidden><canvas id="moon" aria-hidden="true"></canvas></div>
       <div class="spin" id="spin" hidden>
         <span class="hint" id="hint">Drag the moon to spin it</span>
-        <button class="btn" id="reset" type="button" hidden>Back to tonight's view</button>
+        <button class="btn" id="reset" type="button" hidden>Back to the view from Earth</button>
         <button class="btn" id="photoBtn" type="button" hidden>Show NASA photo</button>
+      </div>
+      <div class="timebar" id="timebar">
+        <div class="tb-row">
+          <span class="tb-label" id="tbLabel">Now</span>
+        </div>
+        <div class="tb-actions" id="tbActions" hidden>
+          <button class="btn" id="tbNow" type="button">Back to now</button>
+          <button class="btn btn-solid" id="tbCopy" type="button">Share this moment</button>
+          <span class="info-wrap" id="tbInfoWrap">
+            <button class="info-btn" id="tbInfo" type="button" aria-label="What does Share this moment do?" aria-expanded="false" aria-controls="tbInfoText">i</button>
+            <span class="tip" id="tbInfoText" role="tooltip">Copies a link that opens this page at the exact moment you are viewing, so anyone you send it to sees the same moon, in any time zone.</span>
+          </span>
+        </div>
+        <span class="sr-only" id="tbCopyStatus" role="status"></span>
+        <input class="tb-range" id="tbRange" type="range" min="-720" max="720" step="1" value="0" aria-label="Time travel: see the moon up to 30 days before or after">
+        <div class="tb-ends" aria-hidden="true"><span>30 days earlier</span><span>30 days later</span></div>
       </div>
     </div>
     <div class="hero-info">
       <h1 id="name">Moon</h1>
       <div class="facts" id="facts"></div>
+      <div class="facts" id="dist"></div>
       <div class="meaning" id="meaning"></div>
-      <div class="cycle" id="cycle" aria-label="This lunar cycle, with tonight marked"></div>
+      <div class="cycle" id="cycle" role="group" aria-label="This lunar cycle, with tonight marked"></div>
       <div class="cards" id="cards"></div>
+    </div>
+  </section>
+  <section class="where" aria-labelledby="whereLabel">
+    <div class="where-label" id="whereLabel"></div>
+    <div class="where-body">
+      <div class="where-art" id="whereArt" aria-hidden="true"></div>
+      <div class="where-text" id="whereText"></div>
     </div>
   </section>
   <section class="cal" aria-label="Moon calendar">
@@ -54,7 +78,7 @@
   </section>
   <footer class="foot">
     <p class="credit" id="credit" hidden>Moon image: <a href="https://svs.gsfc.nasa.gov/gallery/moonphase/">NASA Scientific Visualization Studio</a>, updated hourly</p>
-    <p class="note">Times are in India Standard Time (IST) and match observatory figures to within a minute. The 3D moon is lit the way the sun lights it tonight.<span id="photoNote" hidden> Tap Show NASA photo, under the moon, to see NASA's real image for the current hour.</span> Calendar moons show each day's moon at 8 pm IST.</p>
+    <p class="note">Times are in India Standard Time (IST). Phase times match observatory figures to within a minute; moonrise, moonset and the moon's position in the sky are good to within a couple of minutes. The 3D moon is lit the way the sun lights it at the time shown (now, unless you move the time slider).<span id="photoNote" hidden> Tap Show NASA photo, under the moon, to see NASA's real image for that hour.</span> Calendar moons show each day's moon at 8 pm IST; tap a day to see that evening's sky.</p>
   </footer>
 </main>
 <script type="module" src="/src/main.ts"></script>

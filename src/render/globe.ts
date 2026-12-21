@@ -170,12 +170,19 @@ export class MoonGlobe {
     this.mesh = new Mesh(new SphereGeometry(1, 128, 96), material);
     this.mesh.rotation.y = -Math.PI / 2; // texture centre (longitude 0) faces Earth
     this.home = this.mesh.quaternion.clone();
+    this.mesh.scale.setScalar(0.93); // the average-distance size; main.ts then sets it from the real distance
     this.scene.add(this.mesh, this.sun, this.ambient);
 
     this.resize();
     window.addEventListener("resize", () => this.resize());
     this.bindDrag(renderer.domElement);
     this.loop();
+  }
+
+  /** Draw the moon at this fraction of the frame (1 fills it). Used to show it bigger when closer to Earth. */
+  setScale(scale: number): void {
+    this.mesh.scale.setScalar(scale);
+    this.needsRender = true;
   }
 
   /** Point the sun so the globe shows the right phase. */
@@ -186,14 +193,14 @@ export class MoonGlobe {
     this.needsRender = true;
   }
 
-  /** Glide back to tonight's view from Earth. */
+  /** Glide back to the view from Earth. */
   reset = (): void => {
     this.velocity = { x: 0, y: 0 };
     this.resetAnim = { from: this.mesh.quaternion.clone(), t0: performance.now() };
     this.needsRender = true;
   };
 
-  /** True when the user has turned the moon away from tonight's view. */
+  /** True when the user has turned the moon away from the view from Earth. */
   isTurned(): boolean {
     return this.mesh.quaternion.angleTo(this.home) > 0.05;
   }

@@ -5,6 +5,7 @@ import { RANGE_DAYS, STEP_MS, view, type ViewState } from "../state";
 import { fmt, fmtTime } from "../time";
 import { shareUrl } from "../url";
 
+const SHARE_LABEL = "Share this moment";
 const MAX_HOURS = RANGE_DAYS * 24;
 const HOURS_PER_DAY = 24;
 
@@ -67,18 +68,28 @@ export function initSlider(): void {
 
   const copy = byId("tbCopy");
   const copyStatus = byId("tbCopyStatus");
+  const actions = byId("tbActions");
+  const info = byId("tbInfo");
+  const infoWrap = byId("tbInfoWrap");
+  const setInfoOpen = (open: boolean): void => {
+    infoWrap.classList.toggle("open", open);
+    info.setAttribute("aria-expanded", String(open));
+  };
+  info.addEventListener("click", () => setInfoOpen(!infoWrap.classList.contains("open")));
+  document.addEventListener("click", (e) => { if (!infoWrap.contains(e.target as Node)) setInfoOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setInfoOpen(false); });
   let copyTimer: number | undefined;
   copy.addEventListener("click", async () => {
-    let result = "Copied!";
+    let result = "Link copied!";
     try {
       await navigator.clipboard.writeText(shareUrl(window.location, view.get().time));
     } catch {
       result = "Couldn't copy";
     }
     copy.textContent = result;
-    copyStatus.textContent = result === "Copied!" ? "Link copied" : result; // announced to screen readers
+    copyStatus.textContent = result; // announced to screen readers
     window.clearTimeout(copyTimer);
-    copyTimer = window.setTimeout(() => { copy.textContent = "Copy link"; copyStatus.textContent = ""; }, 1500);
+    copyTimer = window.setTimeout(() => { copy.textContent = SHARE_LABEL; copyStatus.textContent = ""; }, 1500);
   });
 
   const sync = (s: ViewState): void => {
@@ -87,8 +98,11 @@ export function initSlider(): void {
     const value = String(offsetHours(s));
     if (range.value !== value) range.value = value;
     range.setAttribute("aria-valuetext", spoken);
-    back.hidden = s.live;
-    copy.hidden = s.live; // nothing to share while following the real clock
+    actions.hidden = s.live; // Back to now, Share and the info tip only make sense away from the live clock
+    const tip = `${SHARE_LABEL}: copy a link that opens the moon at ${text}`.replace("Viewing ", "");
+    copy.title = tip;
+    copy.setAttribute("aria-label", tip);
+    if (s.live) setInfoOpen(false);
   };
   view.subscribe(sync);
   sync(view.get());

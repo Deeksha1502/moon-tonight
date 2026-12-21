@@ -33,8 +33,14 @@
       <div class="timebar" id="timebar">
         <div class="tb-row">
           <span class="tb-label" id="tbLabel">Now</span>
-          <button class="btn" id="tbNow" type="button" hidden>Back to now</button>
-          <button class="btn btn-solid" id="tbCopy" type="button" hidden>Copy link</button>
+        </div>
+        <div class="tb-actions" id="tbActions" hidden>
+          <button class="btn" id="tbNow" type="button">Back to now</button>
+          <button class="btn btn-solid" id="tbCopy" type="button">Share this moment</button>
+          <span class="info-wrap" id="tbInfoWrap">
+            <button class="info-btn" id="tbInfo" type="button" aria-label="What does Share this moment do?" aria-expanded="false" aria-controls="tbInfoText">i</button>
+            <span class="tip" id="tbInfoText" role="tooltip">Copies a link that opens this page at the exact moment you are viewing, so anyone you send it to sees the same moon, in any time zone.</span>
+          </span>
         </div>
         <span class="sr-only" id="tbCopyStatus" role="status"></span>
         <input class="tb-range" id="tbRange" type="range" min="-720" max="720" step="1" value="0" aria-label="Time travel: see the moon up to 30 days before or after">

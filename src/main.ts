@@ -3,6 +3,7 @@ import "./styles.css";
 import { moonNow } from "./astro/phases";
 import { byId } from "./dom";
 import { view } from "./state";
+import { paramToTime, timeToParam, withTimeParam } from "./url";
 import { throttle } from "./throttle";
 import type { MoonGlobe } from "./render/globe";
 import { drawMoon } from "./render/moonArt";
@@ -73,12 +74,35 @@ function schedulePhoto(): void {
   }, 250);
 }
 
+/** Keep the address bar in step with the viewing time, so the URL can be shared. */
+function writeUrl(): void {
+  const { time, live } = view.get();
+  const search = withTimeParam(window.location.search, timeToParam(time, live));
+  if (search === window.location.search) return;
+  try {
+    history.replaceState(null, "", window.location.pathname + search + window.location.hash);
+  } catch {
+    // Browsers limit how often the address can change; losing one update is harmless.
+  }
+}
+// Waits until the slider has been still, so dragging doesn't hammer the history API.
+let urlTimer: number | undefined;
+function syncUrl(): void {
+  window.clearTimeout(urlTimer);
+  urlTimer = window.setTimeout(writeUrl, 300);
+}
+
+// A shared link opens at its time (any date, not just within 30 days of now).
+const sharedTime = paramToTime(window.location.search);
+if (sharedTime) view.setAnchor(sharedTime);
+
 startStars(byId<HTMLCanvasElement>("sky"));
 updateClock();
 render();
 view.subscribe(() => {
   render();
   schedulePhoto();
+  syncUrl();
 });
 initSlider();
 new MoonCalendar();

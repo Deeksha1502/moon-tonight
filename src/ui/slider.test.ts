@@ -9,7 +9,7 @@ const fixed = (time: Date, anchor = time): ViewState => ({ time, anchor, live: f
 describe("slider label", () => {
   it("says Now when live", () => {
     const s: ViewState = { time: today, anchor: today, live: true };
-    expect(describeView(s, today)).toEqual({ label: "Now", spoken: "Now, 11:00 am IST" });
+    expect(describeView(s, today)).toEqual({ label: "Now · drag to time-travel", spoken: "Now, 11:00 am IST" });
   });
 
   it("says Viewing with weekday, date and IST time otherwise", () => {

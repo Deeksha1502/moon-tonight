@@ -3,6 +3,7 @@
 import { byId } from "../dom";
 import { RANGE_DAYS, STEP_MS, view, type ViewState } from "../state";
 import { fmt, fmtTime } from "../time";
+import { shareUrl } from "../url";
 
 const MAX_HOURS = RANGE_DAYS * 24;
 const HOURS_PER_DAY = 24;
@@ -12,13 +13,13 @@ export const offsetHours = (s: ViewState): number => Math.round((s.time.getTime(
 
 /**
  * The visible label and the sentence a screen reader hears.
- * Looks like "Now" or "Viewing Tue 24 Nov, 8:00 pm IST"; the year is added when it isn't the current one.
+ * Looks like "Now · drag to time-travel" or "Viewing Tue 24 Nov, 8:00 pm IST"; the year is added when it isn't the current one.
  */
 export function describeView(s: ViewState, today: Date = new Date()): { label: string; spoken: string } {
   const year = fmt(s.time, { year: "numeric" });
   const showYear = year !== fmt(today, { year: "numeric" });
   const time = `${fmtTime(s.time)} IST`;
-  if (s.live) return { label: "Now", spoken: `Now, ${time}` };
+  if (s.live) return { label: "Now · drag to time-travel", spoken: `Now, ${time}` };
   const part = (o: Intl.DateTimeFormatOptions) => fmt(s.time, o);
   const short = `${part({ weekday: "short" })} ${part({ day: "numeric" })} ${part({ month: "short" })}${showYear ? ` ${year}` : ""}`;
   const long = `${part({ weekday: "long" })} ${part({ day: "numeric" })} ${part({ month: "long" })}${showYear ? ` ${year}` : ""}`;
@@ -64,6 +65,22 @@ export function initSlider(): void {
   });
   back.addEventListener("click", () => view.backToNow());
 
+  const copy = byId("tbCopy");
+  const copyStatus = byId("tbCopyStatus");
+  let copyTimer: number | undefined;
+  copy.addEventListener("click", async () => {
+    let result = "Copied!";
+    try {
+      await navigator.clipboard.writeText(shareUrl(window.location, view.get().time));
+    } catch {
+      result = "Couldn't copy";
+    }
+    copy.textContent = result;
+    copyStatus.textContent = result === "Copied!" ? "Link copied" : result; // announced to screen readers
+    window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => { copy.textContent = "Copy link"; copyStatus.textContent = ""; }, 1500);
+  });
+
   const sync = (s: ViewState): void => {
     const { label: text, spoken } = describeView(s);
     label.textContent = text;
@@ -71,6 +88,7 @@ export function initSlider(): void {
     if (range.value !== value) range.value = value;
     range.setAttribute("aria-valuetext", spoken);
     back.hidden = s.live;
+    copy.hidden = s.live; // nothing to share while following the real clock
   };
   view.subscribe(sync);
   sync(view.get());
